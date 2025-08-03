@@ -1,0 +1,84 @@
+#!bin/bash
+
+#	Git
+gcom() {
+	git commit -m "$1"
+	}
+gpush() {
+	git push $1
+	}
+grpush() {
+	git add .; gcom "$1"; git push $2
+	}
+
+#	Makefile
+allmake() {
+	if [ $# -eq 0 ]; then
+		for dir in ./*/; do echo "Compiling $dir" && make -C "$dir" --no-print-directory --silent && echo "done"; done
+	else
+		for dir in $@/*/; do echo "Compiling $dir" && make -C "$dir" --no-print-directory --silent && echo "done"; done
+	fi
+}
+
+allclean() {
+	if [ $# -eq 0 ]; then
+		for dir in ./*/; do echo "Cleaning $dir" && make fclean -C "$dir" --no-print-directory --silent && echo "done"; done
+	else
+		for dir in $@/*/; do echo "Cleaning $dir" && make fclean -C "$dir" --no-print-directory --silent && echo "done"; done
+	fi
+}
+
+#	New OCF class
+ocf() {
+	if [ $# != 1 ]; then
+		echo "Usage : ocf <class_name>";
+		return 1
+	fi
+
+	mkdir -p inc/ src/class
+	CLASS_NAME=$1
+	HEADER_FILE="${CLASS_NAME}.hpp"
+	SOURCE_FILE="${CLASS_NAME}.cpp"
+	INCLUDE_GUARD=$(echo "${CLASS_NAME}_HPP" | tr '[:lower:]' '[:upper:]')
+
+	cat << eof > ./inc/${HEADER_FILE}
+#ifndef $INCLUDE_GUARD
+# define $INCLUDE_GUARD
+
+#include <iostream>
+
+class $CLASS_NAME {
+	public:
+		$CLASS_NAME();										//Default constructor
+		~$CLASS_NAME();										//Destructor
+		$CLASS_NAME(const $CLASS_NAME &other);				//Copy constructor
+		$CLASS_NAME &operator=(const $CLASS_NAME &other);	//Copy operator
+	private:
+
+};
+#endif
+eof
+
+	cat << eof > ./src/class/${SOURCE_FILE}
+#include "$CLASS_NAME.hpp"
+
+$CLASS_NAME::$CLASS_NAME() {
+	std::cout << "Default constructor called" << std::endl;
+}
+
+$CLASS_NAME::$CLASS_NAME(const $CLASS_NAME &other) : /* copy field */{
+	std::cout << "Copy constructor called" << std::endl;
+}
+
+$CLASS_NAME	&$CLASS_NAME::operator=(const $CLASS_NAME &other) {
+	std::cout << "Copy assignment operator called" << std::endl;
+	if (this != &other)
+		//copy field
+	return (*this);
+}
+
+$CLASS_NAME::~$CLASS_NAME() {
+	std::cout << "Destructor called" << std::endl;
+}
+eof
+}
