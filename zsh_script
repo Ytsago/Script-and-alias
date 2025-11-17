@@ -82,3 +82,30 @@ $CLASS_NAME::~$CLASS_NAME() {
 }
 eof
 }
+
+exstart() {
+	if [ $# -eq 1 ]; then
+		mkdir -p $@ && cd $@
+	fi
+	mkdir -p inc/ src/
+	touch src/main.cpp
+}
+
+cppstart() {
+	if [ $# -eq 0 ] || [ $# -gt 2 ]; then
+		echo "usages cppstart <exercice nb> [Main folder name]"
+		return
+	fi
+	if ! [[ $1 =~ [0-9] ]]; then
+		echo "Error: Bad argument"
+		return
+	fi
+	if [ $# -eq 2 ]; then
+		mkdir -p $2 && cd $2
+	fi
+	for i in {0..$1..1}
+	do
+		exstart ex0$i
+		cd ..
+	done
+}
